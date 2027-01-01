@@ -9,7 +9,7 @@ Use this skill for `/Users/jolly/GitHub/unifi2mqtt`.
 
 ## Project Shape
 
-- SwiftPM package with tools version 6.2 and `StrictConcurrency=complete`.
+- SwiftPM package with tools version 6.3 and `StrictConcurrency=complete`.
 - Executables:
   - `Sources/unifi2mqtt/unifi2mqtt.swift`: polls UniFi and publishes selected host/device payloads to MQTT.
   - `Sources/unifimqtt2dns/unifimqtt2dns.swift`: subscribes to MQTT host updates and updates eligible Hetzner DNS records.

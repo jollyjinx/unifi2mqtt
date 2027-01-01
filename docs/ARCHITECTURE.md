@@ -41,6 +41,11 @@ source_landmarks:
 5. Starts the UniFi polling task.
 6. Observes old devices, clients, devices, and device details concurrently.
 7. Publishes selected payloads according to `--publishing-options`.
+8. Watches the MQTT channel for closure, including when there are no new
+   payloads. The first worker to finish or throw ends the connection scope.
+   Cancelling the watcher closes the channel so its close future can finish.
+   After five seconds the outer loop creates a new connection, publisher and
+   poller. Fresh caches allow unchanged clients to be reported again.
 
 `unifimqtt2dns`:
 
@@ -57,7 +62,7 @@ source_landmarks:
 The package uses:
 
 - `swift-argument-parser` for command-line parsing.
-- The `jollyjinx/mqtt-nio` fork at revision `e670a69ee3122bd11ef04f668757ffc01c263468` for scoped async MQTT connections, publishing, and subscriptions. The manifest pins the tested revision because the fork does not yet publish release tags.
+- Upstream `swift-server-community/mqtt-nio`, pinned to `3.0.0-rc.1`, for scoped async MQTT connections, publishing, and subscriptions.
 - `async-http-client` and `swift-nio` in `UnifiLibrary`.
 - `JLog` for logging.
 - `hetzner-dyndns-cgi` for DNS updates.
