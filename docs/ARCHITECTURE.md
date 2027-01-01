@@ -41,6 +41,11 @@ source_landmarks:
 5. Starts the UniFi polling task.
 6. Observes old devices, clients, devices, and device details concurrently.
 7. Publishes selected payloads according to `--publishing-options`.
+8. Watches the MQTT channel for closure, including when there are no new
+   payloads. The first worker to finish or throw ends the connection scope.
+   Cancelling the watcher closes the channel so its close future can finish.
+   After five seconds the outer loop creates a new connection, publisher and
+   poller. Fresh caches allow unchanged clients to be reported again.
 
 `unifimqtt2dns`:
 

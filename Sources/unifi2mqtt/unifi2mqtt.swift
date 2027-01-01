@@ -103,6 +103,7 @@ struct unifi2mqtt: AsyncParsableCommand
             }
             catch
             {
+                if Task.isCancelled { return }
                 JLog.error("MQTT loop failed: \(error)")
             }
 
@@ -116,6 +117,16 @@ struct unifi2mqtt: AsyncParsableCommand
         {
             group in
 
+            // Detect a lost broker even while all publish streams are idle.
+            group.addTask { [connection = mqttPublisher.mqttConnection] in
+                await withTaskCancellationHandler {
+                    await connection.waitOnClose()
+                } onCancel: {
+                    // The channel's close future does not observe task cancellation.
+                    connection.close()
+                }
+                throw MQTTError.connectionClosed
+            }
             group.addTask { await unifiHost.run() }
             group.addTask
             {
@@ -147,7 +158,10 @@ struct unifi2mqtt: AsyncParsableCommand
                 }
             }
 
-            try await group.waitForAll()
+            // Every worker belongs to this connection. Waiting for all of them
+            // would leave the poller running after a publisher fails.
+            defer { group.cancelAll() }
+            try await group.next()
         }
     }
 

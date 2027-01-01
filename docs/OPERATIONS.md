@@ -124,4 +124,18 @@ swift build
 swift test
 ```
 
+For changes to MQTT connection handling, run the [reconnect test](../scripts/test_mqtt_reconnect.py)
+after building. It needs Python 3, OpenSSL, `mosquitto` and `mosquitto_sub` on PATH.
+
+```bash
+python3 scripts/test_mqtt_reconnect.py
+python3 scripts/test_mqtt_reconnect.py .build/release/unifi2mqtt
+```
+
+The test uses loopback ports, a temporary HTTPS controller with fixture data,
+and its own broker. It restarts the broker twice, triggers one local publish
+error with a wildcard in a device name, and keeps the broker down through
+one retry. The same bridge process must publish an unchanged client after
+each restart, before the normal two-minute refresh configured for this test.
+
 For container or release changes, also run the relevant `docker build` command for each affected product.
